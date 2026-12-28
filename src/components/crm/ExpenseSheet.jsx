@@ -20,8 +20,12 @@ const CATEGORIES = [
 const PARTNERS = ['Sujit', 'Utsho', 'Shreya'];
 const HOLDINGS = ['Bank', 'Sujit', 'Utsho', 'Shreya'];
 
-// API Base URL - Uses VITE_API_URL or VITE_API_URL2, defaults to localhost in dev, or Render in production
-const API_BASE = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_URL2 || 'https://orientix-wzio.onrender.com';
+// API Base URL - Uses VITE_API_URL2 or VITE_API_URL (trimmed of whitespace/newlines/trailing slashes), defaults to Render in production
+const API_BASE = (
+  import.meta.env.VITE_API_URL2 ||
+  import.meta.env.VITE_API_URL ||
+  'https://orientix-wzio.onrender.com'
+).trim().replace(/\/+$/, '');
 
 // Helper to convert email into friendly admin name
 const getAdminName = (raw) => {
@@ -91,7 +95,7 @@ const ExpenseSheet = () => {
         throw new Error(errData.error || `Server responded with status ${response.status}`);
       }
       const data = await response.json();
-      setTransactions(data);
+      setTransactions(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -366,7 +370,7 @@ const ExpenseSheet = () => {
     const matchesType = filterType === 'all' || tx.type === filterType;
     const matchesCategory = filterCategory === 'all' || tx.category === filterCategory;
     const matchesHolding = filterHolding === 'all' || (tx.holding_account || 'Bank').toLowerCase() === filterHolding.toLowerCase();
-    const matchesSearch = tx.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    const matchesSearch = (tx.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (tx.description && tx.description.toLowerCase().includes(searchQuery.toLowerCase()));
     return matchesType && matchesCategory && matchesHolding && matchesSearch;
   });
